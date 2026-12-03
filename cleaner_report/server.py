@@ -41,9 +41,6 @@ _ET = ZoneInfo("America/New_York")
 
 BASEDIR = os.path.dirname(os.path.abspath(__file__))
 app = Flask(__name__, static_folder=BASEDIR, static_url_path="")
-
-from cleaner_report.report_v2 import bp as report_v2_bp  # guided report at /report
-app.register_blueprint(report_v2_bp)
 # Falls back to a random key generated at process start if unset — sessions
 # just reset on the next redeploy in that case. Set FLASK_SECRET_KEY on
 # Render for a stable signing key across deploys.
@@ -334,8 +331,6 @@ def manager_reports():
         properties = set()
         for r in sorted(records, key=lambda x: x["fields"].get("Submitted At", ""), reverse=True):
             f = r["fields"]
-            if f.get("Status") == "Incomplete":
-                continue
             prop = f.get("Property", "")
             if prop:
                 properties.add(prop)
@@ -366,7 +361,6 @@ def get_history():
         formula = f"{{Cleaner Name}}='{cleaner_name}'" if cleaner_name else ""
         records = reports_tbl.all(formula=formula) if formula else reports_tbl.all()
         reports = []
-        records = [r for r in records if r["fields"].get("Status") != "Incomplete"]
         for r in sorted(records, key=lambda x: x["fields"].get("Submitted At", ""), reverse=True)[:50]:
             f = r["fields"]
             reports.append({
